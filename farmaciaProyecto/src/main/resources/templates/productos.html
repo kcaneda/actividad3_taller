@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmaSystem — Medicamentos</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{background:linear-gradient(135deg,#064e3b,#065f46,#059669);color:#1f2937;padding:20px;min-height:100vh;}
+        .encabezado{text-align:center;margin-bottom:22px;}
+        .encabezado h1{font-size:2rem;color:#fff;letter-spacing:1px;}
+        .encabezado p{color:#a7f3d0;font-size:0.9rem;margin-top:4px;}
+        .barra-acciones{display:flex;justify-content:flex-end;gap:10px;margin-bottom:14px;}
+        .btn{padding:9px 18px;border-radius:8px;text-decoration:none;color:#fff;font-weight:600;font-size:0.875rem;transition:0.25s;border:none;cursor:pointer;display:inline-block;}
+        .btn-primario{background:linear-gradient(135deg,#047857,#10b981);}
+        .btn-editar{background:linear-gradient(135deg,#0369a1,#0ea5e9);}
+        .btn-eliminar{background:linear-gradient(135deg,#b91c1c,#ef4444);}
+        .btn-cancelar{background:linear-gradient(135deg,#374151,#6b7280);}
+        .btn-volver{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);}
+        .btn:hover{opacity:0.88;transform:translateY(-1px);}
+        .panel-tabla{background:#fff;border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.18);overflow-x:auto;}
+        table{width:100%;border-collapse:collapse;}
+        thead{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;}
+        th,td{padding:12px 14px;text-align:center;font-size:0.9rem;}
+        tbody tr:nth-child(even){background-color:#ecfdf5;}
+        tbody tr:hover{background-color:#d1fae5;}
+        .badge-si{background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:99px;font-size:0.78rem;font-weight:600;}
+        .badge-no{background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:99px;font-size:0.78rem;font-weight:600;}
+        .campo{flex:1;display:flex;flex-direction:column;margin-bottom:14px;}
+        label{margin-bottom:5px;font-weight:600;font-size:0.85rem;color:#064e3b;}
+        input,select{padding:10px 12px;border-radius:8px;border:1.5px solid #a7f3d0;outline:none;font-size:0.9rem;background:#f0fdf4;transition:0.2s;}
+        input:focus,select:focus{border-color:#059669;background:#fff;box-shadow:0 0 0 3px rgba(5,150,105,0.15);}
+        .overlay{position:fixed;inset:0;background:rgba(6,78,59,0.55);display:none;align-items:center;justify-content:center;z-index:100;}
+        .overlay:target{display:flex;}
+        .modal-caja{background:#fff;padding:28px 30px;border-radius:16px;width:440px;max-width:94%;animation:slideIn 0.28s ease;border-top:4px solid #059669;}
+        .modal-caja h2{font-size:1.2rem;color:#064e3b;margin-bottom:18px;}
+        @keyframes slideIn{from{opacity:0;transform:translateY(-18px);}to{opacity:1;transform:translateY(0);}}
+        .mensaje-error{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;font-size:0.82rem;margin-top:4px;text-align:center;}
+        .modal-pie{display:flex;justify-content:space-between;margin-top:20px;gap:10px;}
+        .confirm-msg{margin:16px 0;text-align:center;color:#374151;line-height:1.5;}
+    </style>
+</head>
+<body>
+
+<div class="encabezado">
+    <h1>💊 Catálogo de Medicamentos</h1>
+    <p>Administración del inventario farmacéutico</p>
+</div>
+
+<div class="barra-acciones">
+    <a href="#modalCrear" class="btn btn-primario">+ Nuevo Medicamento</a>
+    <a href="/home" class="btn btn-volver">← Inicio</a>
+</div>
+
+<div class="panel-tabla">
+    <table>
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Nombre del Medicamento</th>
+            <th>Precio de Venta (Q)</th>
+            <th>Unidades Disponibles</th>
+            <th>Disponible</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="producto : ${productos}">
+            <td th:text="${producto.idMedicamento}"></td>
+            <td th:text="${producto.nombreMedicamento}"></td>
+            <td th:text="${producto.precioVenta}"></td>
+            <td th:text="${producto.unidadesDisponibles}"></td>
+            <td>
+                <span th:if="${producto.disponible}" class="badge-si">Sí</span>
+                <span th:unless="${producto.disponible}" class="badge-no">No</span>
+            </td>
+            <td>
+                <a th:href="@{/productos/editar/{id}(id=${producto.codigoProducto})}" class="btn btn-editar">Editar</a>
+                <a th:href="@{/productos/eliminar/{id}(id=${producto.codigoProducto})}" class="btn btn-eliminar">Eliminar</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Crear -->
+<div id="modalCrear" class="overlay" th:style="${mostrarModalCrear} ? 'display:flex;' : ''">
+    <div class="modal-caja">
+        <h2>➕ Registrar Medicamento</h2>
+        <form th:action="@{/productos/crear}" th:object="${nuevoProducto}" method="post">
+            <div class="campo">
+                <label>Nombre del Medicamento</label>
+                <input type="text" th:field="*{nombreProducto}" placeholder="Ej: Amoxicilina 500mg" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('nombreProducto')}" th:errors="*{nombreProducto}"></div>
+            </div>
+            <div class="campo">
+                <label>Precio de Venta (Q)</label>
+                <input type="number" th:field="*{precio}" placeholder="0.00" step="0.01" min="0" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+            </div>
+            <div class="campo">
+                <label>Unidades Disponibles</label>
+                <input type="number" th:field="*{stock}" placeholder="0" min="0" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></div>
+            </div>
+            <div class="campo">
+                <label>¿Disponible para venta?</label>
+                <select th:field="*{estado}">
+                    <option value="true">Sí</option>
+                    <option value="false">No</option>
+                </select>
+            </div>
+            <div class="modal-pie">
+                <a href="/productos" class="btn btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn btn-primario">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Editar -->
+<div th:if="${productoEditar != null or mostrarModalEditar != null}" id="modalEditar" class="overlay" style="display:flex;">
+    <div class="modal-caja">
+        <h2>✏️ Editar Medicamento</h2>
+        <form th:action="@{/productos/editar/{id}(id=${productoEditar.codigoProducto})}" th:object="${productoEditar}" method="post">
+            <div class="campo">
+                <label>Nombre del Medicamento</label>
+                <input type="text" th:field="*{nombreProducto}" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('nombreProducto')}" th:errors="*{nombreProducto}"></div>
+            </div>
+            <div class="campo">
+                <label>Precio de Venta (Q)</label>
+                <input type="number" th:field="*{precio}" step="0.01" min="0" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+            </div>
+            <div class="campo">
+                <label>Unidades Disponibles</label>
+                <input type="number" th:field="*{stock}" min="0" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></div>
+            </div>
+            <div class="campo">
+                <label>¿Disponible para venta?</label>
+                <select th:field="*{estado}">
+                    <option value="true">Sí</option>
+                    <option value="false">No</option>
+                </select>
+            </div>
+            <div class="modal-pie">
+                <a href="/productos" class="btn btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn btn-editar">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div th:if="${productoEliminar != null}" id="modalEliminar" class="overlay" style="display:flex;">
+    <div class="modal-caja">
+        <h2>🗑️ Eliminar Medicamento</h2>
+        <p class="confirm-msg">
+            ¿Confirma eliminar el medicamento
+            <strong th:text="${productoEliminar.nombreMedicamento}"></strong>?
+            Esta acción no se puede deshacer.
+        </p>
+        <form th:action="@{/productos/eliminar/{id}(id=${productoEliminar.codigoProducto})}" th:object="${productoEliminar}" method="post">
+            <div class="modal-pie">
+                <a href="/productos" class="btn btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn btn-eliminar">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

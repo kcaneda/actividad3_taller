@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmaSystem — Pacientes</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{background:linear-gradient(135deg,#064e3b,#065f46,#059669);color:#1f2937;padding:20px;min-height:100vh;}
+        .encabezado{text-align:center;margin-bottom:22px;}
+        .encabezado h1{font-size:2rem;color:#fff;letter-spacing:1px;}
+        .encabezado p{color:#a7f3d0;font-size:0.9rem;margin-top:4px;}
+        .barra-acciones{display:flex;justify-content:flex-end;gap:10px;margin-bottom:14px;}
+        .btn{padding:9px 18px;border-radius:8px;text-decoration:none;color:#fff;font-weight:600;font-size:0.875rem;transition:0.25s;border:none;cursor:pointer;display:inline-block;}
+        .btn-primario{background:linear-gradient(135deg,#047857,#10b981);}
+        .btn-editar{background:linear-gradient(135deg,#0369a1,#0ea5e9);}
+        .btn-eliminar{background:linear-gradient(135deg,#b91c1c,#ef4444);}
+        .btn-cancelar{background:linear-gradient(135deg,#374151,#6b7280);}
+        .btn-volver{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);}
+        .btn:hover{opacity:0.88;transform:translateY(-1px);}
+        .panel-tabla{background:#fff;border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.18);overflow-x:auto;}
+        table{width:100%;border-collapse:collapse;}
+        thead{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;}
+        th,td{padding:12px 14px;text-align:center;font-size:0.9rem;}
+        tbody tr:nth-child(even){background:#ecfdf5;}
+        tbody tr:hover{background:#d1fae5;}
+        .badge-si{background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:99px;font-size:0.78rem;font-weight:600;}
+        .badge-no{background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:99px;font-size:0.78rem;font-weight:600;}
+        .campo{flex:1;display:flex;flex-direction:column;margin-bottom:14px;}
+        label{margin-bottom:5px;font-weight:600;font-size:0.85rem;color:#064e3b;}
+        input,select{padding:10px 12px;border-radius:8px;border:1.5px solid #a7f3d0;outline:none;font-size:0.9rem;background:#f0fdf4;transition:0.2s;}
+        input:focus,select:focus{border-color:#059669;background:#fff;box-shadow:0 0 0 3px rgba(5,150,105,0.15);}
+        .overlay{position:fixed;inset:0;background:rgba(6,78,59,0.55);display:none;align-items:center;justify-content:center;z-index:100;}
+        .overlay:target{display:flex;}
+        .modal-caja{background:#fff;padding:28px 30px;border-radius:16px;width:440px;max-width:94%;animation:slideIn 0.28s ease;border-top:4px solid #059669;}
+        .modal-caja h2{font-size:1.2rem;color:#064e3b;margin-bottom:18px;}
+        @keyframes slideIn{from{opacity:0;transform:translateY(-18px);}to{opacity:1;transform:translateY(0);}}
+        .mensaje-error{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;font-size:0.82rem;margin-top:4px;text-align:center;}
+        .modal-pie{display:flex;justify-content:space-between;margin-top:20px;gap:10px;}
+        .confirm-msg{margin:16px 0;text-align:center;color:#374151;line-height:1.5;}
+    </style>
+</head>
+<body>
+
+<div class="encabezado">
+    <h1>👥 Registro de Pacientes</h1>
+    <p>Gestión de pacientes afiliados a la farmacia</p>
+</div>
+
+<div class="barra-acciones">
+    <a href="#modalCrear" class="btn btn-primario">+ Nuevo Paciente</a>
+    <a href="/home" class="btn btn-volver">← Inicio</a>
+</div>
+
+<div class="panel-tabla">
+    <table>
+        <thead>
+        <tr>
+            <th>No. Afiliación</th>
+            <th>Primer Nombre</th>
+            <th>Primer Apellido</th>
+            <th>Domicilio</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="clientes : ${cliente}">
+            <td th:text="${clientes.numAfiliacion}"></td>
+            <td th:text="${clientes.primerNombre}"></td>
+            <td th:text="${clientes.primerApellido}"></td>
+            <td th:text="${clientes.domicilio}"></td>
+            <td>
+                <span th:if="${clientes.activo}" class="badge-si">Activo</span>
+                <span th:unless="${clientes.activo}" class="badge-no">Inactivo</span>
+            </td>
+            <td>
+                <a th:href="@{/clientes/editar/{id}(id=${clientes.dpiCliente})}" class="btn btn-editar">Editar</a>
+                <a th:href="@{/clientes/eliminar/{id}(id=${clientes.dpiCliente})}" class="btn btn-eliminar">Eliminar</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Crear -->
+<div id="modalCrear" class="overlay" th:style="${mostrarModalCrear} ? 'display:flex;' : ''">
+    <div class="modal-caja">
+        <h2>➕ Registrar Paciente</h2>
+        <form th:action="@{/clientes/crear}" th:object="${nuevoCliente}" method="post">
+            <div class="campo">
+                <label>No. de Afiliación (DPI)</label>
+                <input type="number" th:field="*{dpiCliente}" placeholder="0000000000000" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('dpiCliente')}" th:errors="*{dpiCliente}"></div>
+            </div>
+            <div class="campo">
+                <label>Primer Nombre</label>
+                <input type="text" th:field="*{nombreCliente}" placeholder="Nombre del paciente" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('nombreCliente')}" th:errors="*{nombreCliente}"></div>
+            </div>
+            <div class="campo">
+                <label>Primer Apellido</label>
+                <input type="text" th:field="*{apellidoCliente}" placeholder="Apellido del paciente" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('apellidoCliente')}" th:errors="*{apellidoCliente}"></div>
+            </div>
+            <div class="campo">
+                <label>Domicilio</label>
+                <input type="text" th:field="*{direccion}" placeholder="Dirección del paciente" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
+            </div>
+            <div class="campo">
+                <label>Estado</label>
+                <select th:field="*{estado}" required>
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                </select>
+            </div>
+            <div class="modal-pie">
+                <a href="/clientes" class="btn btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn btn-primario">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Editar -->
+<div th:if="${clienteEditar != null or mostrarModalEditar != null}" id="modalEditar" class="overlay" style="display:flex;">
+    <div class="modal-caja">
+        <h2>✏️ Editar Paciente</h2>
+        <form th:action="@{/clientes/editar/{id}(id=${clienteEditar.dpiCliente})}" th:object="${clienteEditar}" method="post">
+            <div class="campo">
+                <label>No. de Afiliación (DPI)</label>
+                <input type="number" th:field="*{dpiCliente}" readonly>
+            </div>
+            <div class="campo">
+                <label>Primer Nombre</label>
+                <input type="text" th:field="*{nombreCliente}" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('nombreCliente')}" th:errors="*{nombreCliente}"></div>
+            </div>
+            <div class="campo">
+                <label>Primer Apellido</label>
+                <input type="text" th:field="*{apellidoCliente}" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('apellidoCliente')}" th:errors="*{apellidoCliente}"></div>
+            </div>
+            <div class="campo">
+                <label>Domicilio</label>
+                <input type="text" th:field="*{direccion}" required>
+                <div class="mensaje-error" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
+            </div>
+            <div class="campo">
+                <label>Estado</label>
+                <select th:field="*{estado}" required>
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                </select>
+            </div>
+            <div class="modal-pie">
+                <a href="/clientes" class="btn btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn btn-editar">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div th:if="${clienteEliminar != null}" id="modalEliminar" class="overlay" style="display:flex;">
+    <div class="modal-caja">
+        <h2>🗑️ Eliminar Paciente</h2>
+        <p class="confirm-msg">
+            ¿Confirma eliminar al paciente
+            <strong th:text="${clienteEliminar.primerNombre}"></strong>?
+            Esta acción no puede deshacerse.
+        </p>
+        <form th:action="@{/clientes/eliminar/{id}(id=${clienteEliminar.dpiCliente})}" th:object="${clienteEliminar}" method="post">
+            <div class="modal-pie">
+                <a href="/clientes" class="btn btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn btn-eliminar">Confirmar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

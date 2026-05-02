@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmaSystem — Acceso Restringido</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Segoe UI',sans-serif;min-height:100vh;
+            background:linear-gradient(135deg,#064e3b,#065f46,#34d399);
+            display:flex;align-items:center;justify-content:center;padding:24px;
+        }
+        .tarjeta{
+            background:#fff;border-radius:18px;
+            padding:50px 42px 42px;max-width:420px;width:100%;
+            text-align:center;box-shadow:0 10px 32px rgba(0,0,0,0.18);
+            border-top:5px solid #b91c1c;
+        }
+        .icono{font-size:56px;margin-bottom:18px;display:block;}
+        h1{font-size:1.5rem;font-weight:700;color:#064e3b;margin-bottom:10px;}
+        p{font-size:0.9rem;color:#4b5563;line-height:1.7;margin-bottom:8px;}
+        p strong{color:#b91c1c;}
+        .btn-volver{
+            display:inline-block;margin-top:24px;padding:11px 28px;
+            background:linear-gradient(135deg,#047857,#10b981);
+            color:#fff;font-size:0.9rem;font-weight:600;
+            border-radius:10px;text-decoration:none;
+            transition:opacity 0.2s,transform 0.2s;
+        }
+        .btn-volver:hover{opacity:0.88;transform:scale(1.03);}
+    </style>
+</head>
+<body>
+<div class="tarjeta">
+    <span class="icono">🔒</span>
+    <h1>Acceso Restringido</h1>
+    <p>No puede estar en esta página</p>
+    <a th:href="@{/home}" class="btn-volver">← Volver al Inicio</a>
+</div>
+</body>
+</html>

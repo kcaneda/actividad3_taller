@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmaSystem — Panel Principal</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Segoe UI', sans-serif; min-height:100vh;
+            display:flex; justify-content:center; align-items:center;
+            background:linear-gradient(135deg,#064e3b,#065f46,#34d399);
+            padding:20px;
+        }
+        .contenedor { width:100%; max-width:460px; }
+        .tarjeta {
+            background:rgba(255,255,255,0.97); border-radius:22px;
+            box-shadow:0 22px 55px rgba(0,0,0,0.22); padding:40px 34px;
+            text-align:center; animation:aparecer 0.5s ease;
+            border-top:5px solid #059669;
+        }
+        @keyframes aparecer {
+            from{opacity:0;transform:translateY(20px);}
+            to{opacity:1;transform:translateY(0);}
+        }
+        .logo { font-size:3rem; margin-bottom:10px; }
+        .titulo { font-size:1.8rem; color:#064e3b; font-weight:800; }
+        .bienvenida { font-size:0.95rem; color:#6b7280; margin:8px 0 28px; }
+        .bienvenida span { color:#047857; font-weight:700; }
+        .acciones { display:flex; flex-direction:column; gap:11px; }
+        .boton {
+            display:flex; align-items:center; gap:12px;
+            padding:14px 20px; border-radius:13px; text-decoration:none;
+            color:#fff; font-size:0.95rem; font-weight:600;
+            background:linear-gradient(135deg,#047857,#10b981);
+            box-shadow:0 6px 16px rgba(5,150,105,0.25); transition:0.3s;
+        }
+        .boton:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(5,150,105,0.35); }
+        .boton .icono { font-size:1.3rem; min-width:28px; text-align:center; }
+        .boton-danger {
+            background:linear-gradient(135deg,#b91c1c,#ef4444);
+            box-shadow:0 6px 16px rgba(185,28,28,0.25);
+        }
+        .boton-danger:hover { box-shadow:0 10px 22px rgba(185,28,28,0.35); }
+        .logout-btn {
+            width:100%; display:flex; align-items:center; gap:12px;
+            padding:14px 20px; border:none; border-radius:13px;
+            color:#fff; font-size:0.95rem; font-weight:600; cursor:pointer;
+            background:linear-gradient(135deg,#b91c1c,#ef4444);
+            box-shadow:0 6px 16px rgba(185,28,28,0.25); transition:0.3s;
+        }
+        .logout-btn:hover { transform:translateY(-2px); }
+        .separador { height:1px; background:#d1fae5; margin:8px 0; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <div class="tarjeta">
+        <div class="logo">💊</div>
+        <h1 class="titulo">FarmaSystem</h1>
+        <p class="bienvenida">
+            Bienvenido, <span th:text="${nombreUsuario}"></span><br>
+            Sistema de gestión farmacéutica
+        </p>
+        <div class="acciones">
+            <a th:href="@{/clientes}" class="boton">
+                <span class="icono">👥</span> Gestión de Pacientes
+            </a>
+            <a th:href="@{/productos}" class="boton">
+                <span class="icono">💊</span> Catálogo de Medicamentos
+            </a>
+            <a th:href="@{/ventas}" class="boton">
+                <span class="icono">🧾</span> Registro de Despachos
+            </a>
+            <a th:href="@{/detalles}" class="boton">
+                <span class="icono">📋</span> Líneas de Despacho
+            </a>
+            <div class="separador"></div>
+            <a th:href="@{/usuarios}" class="boton">
+                <span class="icono">⚙️</span> Administrar Usuarios
+            </a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-btn">
+                    <span class="icono">🚪</span> Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
